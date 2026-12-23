@@ -10,24 +10,22 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
       - name: Set up env
         run: |
           VERSION=${GITHUB_REF_NAME#v}
           echo "VERSION=$VERSION" >> $GITHUB_ENV
-      - name: Set up Bun
-        uses: oven-sh/setup-bun@v2
-      - name: Cache Bun
-        uses: actions/cache@v5
+      - name: Set up pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          path: ~/.bun/install/cache
-          key: linux-bun-${{ hashFiles('**/bun.lock') }}
-          restore-keys: |
-            linux-bun-${{ hashFiles('**/bun.lock') }}
+          node-version: '24.20.0'
+          cache: pnpm
       - name: Install dependencies
-        run: bun install --frozen-lockfile
+        run: pnpm install --frozen-lockfile
       - name: Build Linux
         run: make linux
         env:
@@ -47,14 +45,14 @@ jobs:
     steps:
       - name: Install dependencies
         run: pacman -Syu --noconfirm pacman-contrib git openssh
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Update Version in PKGBUILD
         run: |
           VERSION=${{ github.ref_name }}
           VERSION_NO_V=${VERSION#v}
           sed -i "s/pkgver=.*/pkgver=$VERSION_NO_V/" ./scripts/PKGBUILD
       - name: Publish to AUR
-        uses: KSXGitHub/github-actions-deploy-aur@v4.1.1
+        uses: KSXGitHub/github-actions-deploy-aur@084b0d9b15415bf9cdb65d44dad1efe37a354050 # v4.2.0
         with:
           pkgname: dbe-timetrack-bin
           pkgbuild: ./scripts/PKGBUILD
@@ -68,7 +66,7 @@ jobs:
     runs-on: windows-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
       - name: Set up env
@@ -76,17 +74,15 @@ jobs:
         run: |
           VERSION=${GITHUB_REF_NAME#v}
           echo "VERSION=$VERSION" >> $GITHUB_ENV
-      - name: Set up Bun
-        uses: oven-sh/setup-bun@v2
-      - name: Cache Bun
-        uses: actions/cache@v5
+      - name: Set up pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          path: ~/.bun/install/cache
-          key: windows-bun-${{ hashFiles('**/bun.lock') }}
-          restore-keys: |
-            windows-bun-${{ hashFiles('**/bun.lock') }}
+          node-version: '24.20.0'
+          cache: pnpm
       - name: Install dependencies
-        run: bun install --frozen-lockfile
+        run: pnpm install --frozen-lockfile
       - name: Build Windows
         shell: bash
         run: make windows
@@ -103,24 +99,22 @@ jobs:
     runs-on: macos-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
       - name: Set up env
         run: |
           VERSION=${GITHUB_REF_NAME#v}
           echo "VERSION=$VERSION" >> $GITHUB_ENV
-      - name: Set up Bun
-        uses: oven-sh/setup-bun@v2
-      - name: Cache Bun
-        uses: actions/cache@v5
+      - name: Set up pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          path: ~/.bun/install/cache
-          key: macos-bun-${{ hashFiles('**/bun.lock') }}
-          restore-keys: |
-            macos-bun-${{ hashFiles('**/bun.lock') }}
+          node-version: '24.20.0'
+          cache: pnpm
       - name: Install dependencies
-        run: bun install --frozen-lockfile
+        run: pnpm install --frozen-lockfile
       - name: Build MacOS
         run: make macos
         env:

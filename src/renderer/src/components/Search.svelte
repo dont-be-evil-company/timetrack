@@ -590,9 +590,9 @@
               <option value="attachments">Attachments</option>
             </select>
             <label class="label" for="searchIn">
-              <span class="label-text-alt"
-                >Hold Ctrl/Cmd to select multiple</span
-              >
+              <span class="label-text-alt">
+                Hold Ctrl/Cmd to select multiple
+              </span>
             </label>
           </div>
 
@@ -1028,9 +1028,9 @@
                         <div class="flex gap-4 text-sm flex-wrap">
                           <span>{attachment.mimeType}</span>
                           <span>{attachment.date}</span>
-                          <span
-                            >{getHMSStringFromSeconds(attachment.seconds)}</span
-                          >
+                          <span>
+                            {getHMSStringFromSeconds(attachment.seconds)}
+                          </span>
                         </div>
                         <div class="card-actions justify-end">
                           <button

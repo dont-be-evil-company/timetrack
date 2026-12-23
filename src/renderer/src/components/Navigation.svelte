@@ -35,8 +35,9 @@
             ? 'btn-outline btn-accent'
             : ''}"
           onclick={() => handlePanelClick('Overview')}
-          ><House size="16" /></button
         >
+          <House size="16" />
+        </button>
       </div>
     </li>
     <li>
@@ -46,24 +47,25 @@
             ? 'btn-outline btn-accent'
             : ''}"
           onclick={() => handlePanelClick('Search')}
-          ><Search size="16" /></button
         >
+          <Search size="16" />
+        </button>
       </div>
     </li>
   </ul>
   <ul class="flex space-x-2">
     <li>
       <div class="tooltip tooltip-bottom" data-tip="Report a Bug">
-        <button class="btn" onclick={() => handleTopButtonClick('reportABug')}
-          ><Bug size="16" /></button
-        >
+        <button class="btn" onclick={() => handleTopButtonClick('reportABug')}>
+          <Bug size="16" />
+        </button>
       </div>
     </li>
     <li>
       <div class="tooltip tooltip-left" data-tip="See the Code">
-        <button class="btn" onclick={() => handleTopButtonClick('seeTheCode')}
-          ><Code size="16" /></button
-        >
+        <button class="btn" onclick={() => handleTopButtonClick('seeTheCode')}>
+          <Code size="16" />
+        </button>
       </div>
     </li>
   </ul>

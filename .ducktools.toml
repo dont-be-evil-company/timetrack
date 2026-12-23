@@ -1,0 +1,40 @@
+#:schema https://ducktools.dev/config.schema.json
+
+version = 1
+
+[discovery]
+root = "auto"
+includeNestedRepositories = false
+exclude = [
+  "**/node_modules",
+  "**/dist",
+  "**/.svelte-kit",
+  "**/pnpm-lock.yaml",
+  "**/pnpm-workspace.yaml"
+]
+
+[execution]
+jobs = 4
+missingTools = "error"
+
+[lint]
+duplicatePolicy = "independent"
+
+[format]
+conflictPolicy = "error"
+
+
+[tools.eslint]
+enabled = true
+args = [
+  "--no-warn-ignored"
+]
+
+[tools.prettier]
+enabled = true
+
+[tools.svelte-check]
+enabled = true
+
+[tools.yamllint]
+enabled = true

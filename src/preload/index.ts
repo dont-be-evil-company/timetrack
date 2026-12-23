@@ -118,6 +118,22 @@ const API = {
   deleteTask: async (opts: DBDeleteTaskOpts): Promise<{ success: boolean }> => {
     return await ipcRenderer.invoke('deleteTask', opts)
   },
+  getTodos: async (): Promise<DBTodo[]> => {
+    return await ipcRenderer.invoke('getTodos')
+  },
+  addTodo: async (
+    opts: DBAddTodoOpts,
+  ): Promise<{ success: true; todo: DBTodo } | { success: false }> => {
+    return await ipcRenderer.invoke('addTodo', opts)
+  },
+  editTodo: async (
+    opts: DBEditTodoOpts,
+  ): Promise<{ success: true; todo: DBTodo } | { success: false }> => {
+    return await ipcRenderer.invoke('editTodo', opts)
+  },
+  deleteTodo: async (opts: DBDeleteTodoOpts): Promise<{ success: boolean }> => {
+    return await ipcRenderer.invoke('deleteTodo', opts)
+  },
   getTaskById: async (id: string): Promise<DBTask | null> => {
     return await ipcRenderer.invoke('getTaskById', id)
   },

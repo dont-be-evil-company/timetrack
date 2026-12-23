@@ -265,15 +265,15 @@
             class="menu bg-base-200 rounded-box absolute top-full z-50 mt-1 w-full border border-base-300 shadow"
           >
             <li>
-              <button type="button" onclick={selectUnassigned}
-                >Unassigned</button
-              >
+              <button type="button" onclick={selectUnassigned}>
+                Unassigned
+              </button>
             </li>
             {#each assigneeUsers as user (user.id)}
               <li>
-                <button type="button" onclick={() => selectAssignee(user)}
-                  >{user.displayName}</button
-                >
+                <button type="button" onclick={() => selectAssignee(user)}>
+                  {user.displayName}
+                </button>
               </li>
             {/each}
           </ul>
@@ -356,12 +356,15 @@
                   <span
                     class="badge badge-sm badge-soft h-auto min-h-5 whitespace-nowrap py-1 leading-none {statusBadgeClass(
                       issue.statusCategory,
-                    )}">{issue.statusName || '-'}</span
+                    )}"
                   >
+                    {issue.statusName || '-'}
+                  </span>
                 </td>
                 <td>{issue.resolution || 'Unresolved'}</td>
-                <td class="whitespace-nowrap">{formatCreated(issue.created)}</td
-                >
+                <td class="whitespace-nowrap">
+                  {formatCreated(issue.created)}
+                </td>
                 <td>
                   <div class="flex gap-1">
                     <button

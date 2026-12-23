@@ -20,12 +20,12 @@
 		]
 	},
 	{
-		"title": "Bun",
-		"contents": ["The runtime used to build the website."],
+		"title": "pnpm",
+		"contents": ["The package manager used to build the website."],
 		"links": [
 			{
 				"text": "Website",
-				"url": "https://bun.com"
+				"url": "https://pnpm.io"
 			}
 		]
 	},

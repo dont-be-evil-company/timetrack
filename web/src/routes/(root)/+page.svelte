@@ -102,9 +102,9 @@
 				A simple, offline-first, privacy-focused, cross-platform, desktop application to track your
 				time spent on different projects.
 			</p>
-			<a href="#screenshots" on:click={handleAnchorClick}
-				><button class="btn btn-primary">Screenshots</button></a
-			>
+			<a href="#screenshots" on:click={handleAnchorClick}>
+				<button class="btn btn-primary">Screenshots</button>
+			</a>
 		</div>
 	</div>
 </div>
@@ -125,9 +125,9 @@
 				This animated screenshot shows the overview page of Timetrack, where you can see all your
 				companies, projects and tasks.
 			</p>
-			<a href="#install" on:click={handleAnchorClick}
-				><button class="btn btn-primary">Install</button></a
-			>
+			<a href="#install" on:click={handleAnchorClick}>
+				<button class="btn btn-primary">Install</button>
+			</a>
 		</div>
 	</div>
 </div>
@@ -149,17 +149,19 @@
 			</select>
 			<div class={installSystem === 'manually' ? '' : 'hidden'}>
 				<p class="mb-5">
-					Download the latest release from the <a class="text-secondary" href="/download"
-						>releases page</a
-					>.
+					Download the latest release from the <a class="text-secondary" href="/download">
+						releases page
+					</a>.
 				</p>
 			</div>
 			<div class={installSystem === 'aur' ? '' : 'hidden'}>
 				<p class="mb-5">
 					Via AUR, using an AUR helper like <a
 						href="https://github.com/Jguer/yay"
-						class="text-secondary">yay</a
+						class="text-secondary"
 					>
+						yay
+					</a>
 				</p>
 				<pre><code
 						class="language-bash"
@@ -180,22 +182,23 @@
 						There is already a package called
 						<code class="rounded-xl bg-gray-900 p-1 text-nowrap text-white">timetrack</code>
 						in AUR, to avoid confusion, the package for this project is called
-						<code class="rounded-xl bg-gray-900 p-1 text-nowrap text-white">dbe-timetrack-bin</code
-						>.
+						<code class="rounded-xl bg-gray-900 p-1 text-nowrap text-white">
+							dbe-timetrack-bin
+						</code>.
 					</p>
 				</div>
 			</div>
 			<div class={installSystem !== 'manually' && installSystem !== 'aur' ? '' : 'hidden'}>
 				<p class="mb-5">
 					<a href={downloadLink} target="_blank" rel="noopener noreferrer">
-						<button class="btn btn-secondary mt-5">Download {installSystem}</button></a
-					>
+						<button class="btn btn-secondary mt-5">Download {installSystem}</button>
+					</a>
 				</p>
 			</div>
 			<p>
-				<a href="#honorable-mentions" on:click={handleAnchorClick}
-					><button class="btn btn-primary mt-5">Honorable mentions</button></a
-				>
+				<a href="#honorable-mentions" on:click={handleAnchorClick}>
+					<button class="btn btn-primary mt-5">Honorable mentions</button>
+				</a>
 			</p>
 		</div>
 	</div>
@@ -228,9 +231,9 @@
 				</div>
 			{/each}
 			<p>
-				<a href="#get-involved" on:click={handleAnchorClick}
-					><button class="btn btn-primary mt-5">Get involved</button></a
-				>
+				<a href="#get-involved" on:click={handleAnchorClick}>
+					<button class="btn btn-primary mt-5">Get involved</button>
+				</a>
 			</p>
 		</div>
 	</div>
@@ -243,9 +246,9 @@
 			</a>
 			<p class="py-6">Timetrack is open-source and we welcome contributions.</p>
 			<p>
-				View the <a class="text-secondary" href="https://github.com/dont-be-evil-company/timetrack"
-					>code</a
-				>, and/or check out the
+				View the <a class="text-secondary" href="https://github.com/dont-be-evil-company/timetrack">
+					code
+				</a>, and/or check out the
 				<a class="text-secondary" href="/docs">docs</a>.
 			</p>
 			<p class="py-6">
@@ -253,8 +256,9 @@
 				<a
 					class="text-secondary"
 					href="https://gorilla.moe/blog/how-i-came-to-build-timetrack-an-offline-first-desktop-time-tracking-app"
-					>here</a
-				>.
+				>
+					here
+				</a>.
 			</p>
 		</div>
 	</div>

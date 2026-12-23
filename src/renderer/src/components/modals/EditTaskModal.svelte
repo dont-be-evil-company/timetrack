@@ -315,8 +315,8 @@
           class="tooltip tooltip-right"
           data-tip="Inactive tasks are hidden from selection. Like archived."
         >
-          *</span
-        >
+          *
+        </span>
       </label>
       <div class="form-control">
         <select bind:value={status} class="select w-auto" required id="status">
@@ -332,9 +332,9 @@
 
     <div class="divider mt-2">Attachments</div>
     <div class="flex items-center justify-between gap-2 mb-2">
-      <span class="text-sm opacity-70"
-        >{attachments.length} file{attachments.length === 1 ? '' : 's'}</span
-      >
+      <span class="text-sm opacity-70">
+        {attachments.length} file{attachments.length === 1 ? '' : 's'}
+      </span>
       <button
         type="button"
         class="btn btn-sm btn-primary"
@@ -377,11 +377,13 @@
               <button
                 type="button"
                 class="btn btn-xs btn-success"
-                onclick={() => saveRename(attachment.id)}>Save</button
+                onclick={() => saveRename(attachment.id)}
               >
-              <button type="button" class="btn btn-xs" onclick={cancelRename}
-                >Cancel</button
-              >
+                Save
+              </button>
+              <button type="button" class="btn btn-xs" onclick={cancelRename}>
+                Cancel
+              </button>
             {:else}
               <button
                 type="button"
@@ -391,9 +393,9 @@
               >
                 {attachment.filename}
               </button>
-              <span class="text-xs opacity-60 whitespace-nowrap"
-                >{formatFileSize(attachment.size)}</span
-              >
+              <span class="text-xs opacity-60 whitespace-nowrap">
+                {formatFileSize(attachment.size)}
+              </span>
               {#if isPreviewableMimeType(attachment.mimeType)}
                 <button
                   type="button"

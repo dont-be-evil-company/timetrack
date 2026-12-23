@@ -92,9 +92,9 @@
       changes there?
     </p>
     <div class="modal-action">
-      <button type="submit" class="btn btn-warning" onclick={mergeProjects}
-        >Yes</button
-      >
+      <button type="submit" class="btn btn-warning" onclick={mergeProjects}>
+        Yes
+      </button>
       <button type="button" class="btn" onclick={onClose}>Cancel</button>
     </div>
   </div>

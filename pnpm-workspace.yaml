@@ -1,0 +1,13 @@
+allowBuilds:
+  electron: true
+  electron-winstaller: true
+  esbuild: true
+minimumReleaseAgeExclude:
+  - '@lucide/svelte@1.96.0'
+# macOS releases ship both x64 and arm64, so both native optional deps must be present.
+supportedArchitectures:
+  os:
+    - current
+  cpu:
+    - x64
+    - arm64

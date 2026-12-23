@@ -1,12 +1,12 @@
 ## Developing
 
-Once you've created a project and installed dependencies with `bun install --frozen-lockfile`.
+Once you've created a project and installed dependencies with `pnpm install --frozen-lockfile`.
 
 ```bash
-bun run dev
+pnpm run dev
 
 # or start the server and open the app in a new browser tab
-bun run dev -- --open
+pnpm run dev -- --open
 ```
 
 ## Building
@@ -14,7 +14,7 @@ bun run dev -- --open
 To create a production version of your app:
 
 ```bash
-bun run build
+pnpm run build
 ```
 
-You can preview the production build with `bun run preview`.
+You can preview the production build with `pnpm run preview`.

@@ -92,8 +92,8 @@
           class="tooltip tooltip-right"
           data-tip="Inactive companies are hidden from selection. Like archived."
         >
-          *</span
-        >
+          *
+        </span>
       </label>
       <div class="form-control">
         <select bind:value={status} class="select w-auto" required id="status">

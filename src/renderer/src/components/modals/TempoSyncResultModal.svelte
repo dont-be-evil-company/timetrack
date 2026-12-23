@@ -172,8 +172,9 @@
                       <details class="mt-1">
                         <summary
                           class="cursor-pointer text-xs text-base-content/50"
-                          >Response</summary
                         >
+                          Response
+                        </summary>
                         <pre
                           class="mt-1 max-h-40 overflow-auto whitespace-pre-wrap break-all text-xs text-base-content/60">{item.detail}</pre>
                       </details>

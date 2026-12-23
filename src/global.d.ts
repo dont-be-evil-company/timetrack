@@ -201,6 +201,44 @@ type DBDeleteTaskOpts = {
   id: string
 }
 
+type DBTodo = {
+  id: string
+  title: string
+  description: string | null
+  startDate: string | null
+  startTime: string | null
+  projectId: string | null
+  projectName: string | null
+  companyId: string | null
+  companyName: string | null
+  completed: boolean
+  createdAt: string
+}
+
+type DBAddTodoOpts = {
+  title: string
+  description?: string | null
+  startDate?: string | null
+  startTime?: string | null
+  projectId?: string | null
+  companyId?: string | null
+}
+
+type DBEditTodoOpts = {
+  id: string
+  title: string
+  description?: string | null
+  startDate?: string | null
+  startTime?: string | null
+  projectId?: string | null
+  companyId?: string | null
+  completed: boolean
+}
+
+type DBDeleteTodoOpts = {
+  id: string
+}
+
 type TempoSyncItemStatus =
   'created' | 'updated' | 'skipped' | 'unchanged' | 'failed'
 
@@ -395,6 +433,14 @@ interface Window {
     addTask: (opts: DBAddTaskOpts) => Promise<{ success: boolean; id: string }>
     editTask: (opts: DBEditTaskOpts) => Promise<DBTask & { success: boolean }>
     deleteTask: (opts: DBDeleteTaskOpts) => Promise<{ success: boolean }>
+    getTodos: () => Promise<DBTodo[]>
+    addTodo: (
+      opts: DBAddTodoOpts,
+    ) => Promise<{ success: true; todo: DBTodo } | { success: false }>
+    editTodo: (
+      opts: DBEditTodoOpts,
+    ) => Promise<{ success: true; todo: DBTodo } | { success: false }>
+    deleteTodo: (opts: DBDeleteTodoOpts) => Promise<{ success: boolean }>
     getTasks: (projectId: string) => Promise<DBTask[]>
     getTasksByNameAndProject: (opts: {
       taskDefinitionId: string

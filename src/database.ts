@@ -14,6 +14,7 @@ import {
   taskAttachment,
   taskDefinition,
   taskExternalSync,
+  todo,
 } from './db/schema'
 import { and, eq, inArray, like, sql } from 'drizzle-orm'
 import { migrate } from 'drizzle-orm/libsql/migrator'
@@ -97,6 +98,66 @@ const emptyToNull = (value?: string | null): string | null => {
   const trimmed = value.trim()
   return trimmed.length > 0 ? trimmed : null
 }
+
+const localNowDateTime = (): string => {
+  const now = new Date()
+  const pad = (n: number) => n.toString().padStart(2, '0')
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`
+}
+
+const DATE_ONLY_RE = /^\d{4}-\d{2}-\d{2}$/
+const TIME_RE = /^\d{2}:\d{2}(?::\d{2})?$/
+
+const normalizeTodoSchedule = (
+  startDate?: string | null,
+  startTime?: string | null,
+): { startDate: string | null; startTime: string | null } | null => {
+  const date = emptyToNull(startDate)
+  let time = emptyToNull(startTime)
+  if (!date) {
+    return { startDate: null, startTime: null }
+  }
+  if (!DATE_ONLY_RE.test(date)) {
+    return null
+  }
+  if (time) {
+    if (!TIME_RE.test(time)) {
+      return null
+    }
+    if (time.length === 5) {
+      time = `${time}:00`
+    }
+  }
+  return { startDate: date, startTime: time }
+}
+
+type TodoQueryRow = {
+  id: number
+  title: string
+  description: string | null
+  startDate: string | null
+  startTime: string | null
+  projectId: number | null
+  projectName: string | null
+  companyId: number | null
+  companyName: string | null
+  completed: boolean
+  createdAt: string
+}
+
+const mapTodoRow = (row: TodoQueryRow): DBTodo => ({
+  id: row.id.toString(),
+  title: row.title,
+  description: row.description,
+  startDate: row.startDate,
+  startTime: row.startTime,
+  projectId: row.projectId != null ? row.projectId.toString() : null,
+  projectName: row.projectName,
+  companyId: row.companyId != null ? row.companyId.toString() : null,
+  companyName: row.companyName,
+  completed: Boolean(row.completed),
+  createdAt: row.createdAt,
+})
 
 const mapTaskRow = (t: TaskQueryRow): DBTask => {
   const start =
@@ -2057,21 +2118,219 @@ const upsertTaskExternalSync = async (
   })
 }
 
+const todoSelect = {
+  id: todo.id,
+  title: todo.title,
+  description: todo.description,
+  startDate: todo.startDate,
+  startTime: todo.startTime,
+  projectId: todo.projectId,
+  projectName: project.name,
+  companyId: todo.companyId,
+  companyName: company.name,
+  completed: todo.completed,
+  createdAt: todo.createdAt,
+}
+
+const getTodoById = async (
+  db: ReturnType<typeof drizzle>,
+  id: string,
+): Promise<DBTodo | null> => {
+  const result = await db
+    .select(todoSelect)
+    .from(todo)
+    .leftJoin(project, eq(todo.projectId, project.id))
+    .leftJoin(company, eq(todo.companyId, company.id))
+    .where(eq(todo.id, parseInt(id)))
+    .limit(1)
+  if (result.length === 0) {
+    return null
+  }
+  return mapTodoRow(result[0])
+}
+
+const resolveTodoProjectId = async (
+  db: ReturnType<typeof drizzle>,
+  projectId?: string | null,
+): Promise<number | null | undefined> => {
+  const normalized = emptyToNull(projectId)
+  if (!normalized) {
+    return null
+  }
+  const existing = await getProjectById(db, normalized)
+  if (!existing) {
+    return undefined
+  }
+  return parseInt(normalized)
+}
+
+const resolveTodoLink = async (
+  db: ReturnType<typeof drizzle>,
+  projectId?: string | null,
+  companyId?: string | null,
+): Promise<
+  { projectId: number | null; companyId: number | null } | undefined
+> => {
+  const resolvedProjectId = await resolveTodoProjectId(db, projectId)
+  if (resolvedProjectId === undefined) {
+    return undefined
+  }
+  if (resolvedProjectId != null) {
+    const existingProject = await getProjectById(
+      db,
+      resolvedProjectId.toString(),
+    )
+    if (!existingProject) {
+      return undefined
+    }
+    if (
+      emptyToNull(companyId) &&
+      emptyToNull(companyId) !== existingProject.companyId
+    ) {
+      return undefined
+    }
+    return {
+      projectId: resolvedProjectId,
+      companyId: parseInt(existingProject.companyId),
+    }
+  }
+
+  const normalizedCompanyId = emptyToNull(companyId)
+  if (!normalizedCompanyId) {
+    return { projectId: null, companyId: null }
+  }
+  const existingCompany = await getCompanyById(db, normalizedCompanyId)
+  if (!existingCompany) {
+    return undefined
+  }
+  return {
+    projectId: null,
+    companyId: parseInt(normalizedCompanyId),
+  }
+}
+
+const getTodos = async (db: ReturnType<typeof drizzle>): Promise<DBTodo[]> => {
+  const rows = await db
+    .select(todoSelect)
+    .from(todo)
+    .leftJoin(project, eq(todo.projectId, project.id))
+    .leftJoin(company, eq(todo.companyId, company.id))
+    .orderBy(
+      sql`${todo.completed} ASC`,
+      sql`${todo.startDate} IS NULL`,
+      sql`${todo.startDate} ASC`,
+      sql`${todo.startTime} IS NULL`,
+      sql`${todo.startTime} ASC`,
+      sql`${todo.id} ASC`,
+    )
+  return rows.map(mapTodoRow)
+}
+
+const addTodo = async (
+  db: ReturnType<typeof drizzle>,
+  opts: DBAddTodoOpts,
+): Promise<{ success: true; todo: DBTodo } | { success: false }> => {
+  const title = opts.title.trim()
+  if (!title) {
+    return { success: false }
+  }
+  const schedule = normalizeTodoSchedule(opts.startDate, opts.startTime)
+  if (!schedule) {
+    return { success: false }
+  }
+  const link = await resolveTodoLink(db, opts.projectId, opts.companyId)
+  if (!link) {
+    return { success: false }
+  }
+
+  const result = await db
+    .insert(todo)
+    .values({
+      title,
+      description: emptyToNull(opts.description),
+      startDate: schedule.startDate,
+      startTime: schedule.startTime,
+      projectId: link.projectId,
+      companyId: link.companyId,
+      completed: false,
+      createdAt: localNowDateTime(),
+    })
+    .returning({ id: todo.id })
+
+  const created = await getTodoById(db, result[0].id.toString())
+  if (!created) {
+    return { success: false }
+  }
+  return { success: true, todo: created }
+}
+
+const editTodo = async (
+  db: ReturnType<typeof drizzle>,
+  opts: DBEditTodoOpts,
+): Promise<{ success: true; todo: DBTodo } | { success: false }> => {
+  const title = opts.title.trim()
+  if (!title) {
+    return { success: false }
+  }
+  const existing = await getTodoById(db, opts.id)
+  if (!existing) {
+    return { success: false }
+  }
+  const schedule = normalizeTodoSchedule(opts.startDate, opts.startTime)
+  if (!schedule) {
+    return { success: false }
+  }
+  const link = await resolveTodoLink(db, opts.projectId, opts.companyId)
+  if (!link) {
+    return { success: false }
+  }
+
+  await db
+    .update(todo)
+    .set({
+      title,
+      description: emptyToNull(opts.description),
+      startDate: schedule.startDate,
+      startTime: schedule.startTime,
+      projectId: link.projectId,
+      companyId: link.companyId,
+      completed: opts.completed,
+    })
+    .where(eq(todo.id, parseInt(opts.id)))
+
+  const updated = await getTodoById(db, opts.id)
+  if (!updated) {
+    return { success: false }
+  }
+  return { success: true, todo: updated }
+}
+
+const deleteTodo = async (
+  db: ReturnType<typeof drizzle>,
+  opts: DBDeleteTodoOpts,
+): Promise<{ success: boolean }> => {
+  await db.delete(todo).where(eq(todo.id, parseInt(opts.id)))
+  return { success: true }
+}
+
 export {
   addCompany,
   addProject,
   addTask,
   addTaskAttachment,
   addTaskDefinition,
+  addTodo,
   deleteCompany,
   deleteProject,
   deleteTask,
   deleteTaskAttachment,
   deleteTaskDefinition,
+  deleteTodo,
   editCompany,
   editProject,
   editTask,
   editTaskDefinition,
+  editTodo,
   getAllTaskDefinitions,
   getCompanies,
   getCompanyById,
@@ -2091,6 +2350,7 @@ export {
   getTasksByNameAndProject,
   getTasksByProject,
   getTasksToday,
+  getTodos,
   initDB,
   listTaskAttachments,
   mergeCompanies,

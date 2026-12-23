@@ -25,15 +25,18 @@ import {
   addTask,
   addTaskAttachment,
   addTaskDefinition,
+  addTodo,
   deleteCompany,
   deleteProject,
   deleteTask,
   deleteTaskAttachment,
   deleteTaskDefinition,
+  deleteTodo,
   editCompany,
   editProject,
   editTask,
   editTaskDefinition,
+  editTodo,
   getAllTaskDefinitions,
   getCompanies,
   getCompanyByName,
@@ -50,6 +53,7 @@ import {
   getTasks,
   getTasksByNameAndProject,
   getTasksToday,
+  getTodos,
   listTaskAttachments,
   mergeCompanies,
   mergeProjects,
@@ -606,6 +610,14 @@ export const initIpcHandlers = async (
   })
   ipcMain.handle('deleteTask', async (_, opts: DBDeleteTaskOpts) =>
     deleteTask(DB, opts),
+  )
+  ipcMain.handle('getTodos', async () => getTodos(DB))
+  ipcMain.handle('addTodo', async (_, opts: DBAddTodoOpts) => addTodo(DB, opts))
+  ipcMain.handle('editTodo', async (_, opts: DBEditTodoOpts) =>
+    editTodo(DB, opts),
+  )
+  ipcMain.handle('deleteTodo', async (_, opts: DBDeleteTodoOpts) =>
+    deleteTodo(DB, opts),
   )
   ipcMain.handle('getTasks', async (_, projectId: string) =>
     getTasks(DB, projectId),

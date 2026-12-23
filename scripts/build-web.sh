@@ -7,4 +7,4 @@ set -euo pipefail
 
 cd web || exit 1
 
-bun run build || exit 1
+pnpm run build || exit 1

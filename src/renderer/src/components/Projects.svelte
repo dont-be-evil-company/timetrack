@@ -111,9 +111,9 @@
                   : ''}"
                 onchange={handleProjectSelect}
               >
-                <option value="" selected={!$selectedProject}
-                  >Select a project</option
-                >
+                <option value="" selected={!$selectedProject}>
+                  Select a project
+                </option>
                 {#each $companyProjects as project (`unique-project-${project.id}`)}
                   <option
                     value={project.id}
@@ -137,8 +137,10 @@
         >
           <button
             class="btn hover:btn-secondary"
-            onclick={() => (modalType = 'add')}><Plus size="16" /></button
+            onclick={() => (modalType = 'add')}
           >
+            <Plus size="16" />
+          </button>
         </div>
       </li>
       {#if $selectedProject !== null && $selectedProject.id !== null}
@@ -147,16 +149,19 @@
             <button
               class="btn hover:btn-accent"
               onclick={() => (modalType = 'edit')}
-              ><SquarePen size="16" /></button
             >
+              <SquarePen size="16" />
+            </button>
           </div>
         </li>
         <li>
           <div class="tooltip tooltip-bottom hover:btn-error" data-tip="Delete">
             <button
               class="btn hover:btn-error"
-              onclick={() => (modalType = 'delete')}><Trash size="16" /></button
+              onclick={() => (modalType = 'delete')}
             >
+              <Trash size="16" />
+            </button>
           </div>
         </li>
       {/if}

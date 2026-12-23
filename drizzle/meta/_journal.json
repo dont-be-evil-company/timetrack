@@ -36,6 +36,20 @@
       "when": 1788432000000,
       "tag": "2026090312000_issue_key_and_sync",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798027200000,
+      "tag": "2026122312000_todos",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798038000000,
+      "tag": "2026122314000_todo_company",
+      "breakpoints": true
     }
   ]
 }

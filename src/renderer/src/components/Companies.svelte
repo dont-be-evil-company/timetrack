@@ -135,9 +135,9 @@
                 : ''}"
               onchange={handleCompanySelect}
             >
-              <option value="" selected={!$selectedCompany}
-                >Select a company</option
-              >
+              <option value="" selected={!$selectedCompany}>
+                Select a company
+              </option>
               {#each $companies as company (`unique-company-${company.id}`)}
                 <option
                   value={company.id}
@@ -161,16 +161,18 @@
       >
         <button
           class="btn hover:btn-secondary"
-          onclick={() => (showAddModal = true)}><Plus size="16" /></button
+          onclick={() => (showAddModal = true)}
         >
+          <Plus size="16" />
+        </button>
       </div>
     </li>
     {#if $selectedCompany && $selectedCompany.id}
       <li>
         <div class="tooltip tooltip-bottom" data-tip="Edit company">
-          <button class="btn hover:btn-accent" onclick={handleEditClick}
-            ><SquarePen size="16" /></button
-          >
+          <button class="btn hover:btn-accent" onclick={handleEditClick}>
+            <SquarePen size="16" />
+          </button>
         </div>
       </li>
       <li>
@@ -178,9 +180,9 @@
           class="tooltip tooltip-bottom hover:btn-error"
           data-tip="Delete company"
         >
-          <button class="btn hover:btn-error" onclick={handleDeleteClick}
-            ><Trash size="16" /></button
-          >
+          <button class="btn hover:btn-error" onclick={handleDeleteClick}>
+            <Trash size="16" />
+          </button>
         </div>
       </li>
       {#if $selectedCompany.tempoConnection}

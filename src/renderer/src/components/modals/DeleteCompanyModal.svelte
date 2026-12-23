@@ -44,8 +44,9 @@
       </InfoBox>
     {/if}
     <p class="py-4">
-      Are you sure you want to delete the company <strong>{company.name}</strong
-      >?
+      Are you sure you want to delete the company <strong>
+        {company.name}
+      </strong>?
     </p>
     <div class="modal-action">
       <button type="button" class="btn btn-error" onclick={handleDelete}>

@@ -95,6 +95,22 @@ export const taskExternalSync = sqliteTable(
   }),
 )
 
+export const todo = sqliteTable('Todo', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  title: text('title').notNull(),
+  description: text('description'),
+  startDate: text('startDate'),
+  startTime: text('startTime'),
+  projectId: integer('projectId').references(() => project.id, {
+    onDelete: 'set null',
+  }),
+  companyId: integer('companyId').references(() => company.id, {
+    onDelete: 'set null',
+  }),
+  completed: integer('completed', { mode: 'boolean' }).notNull().default(false),
+  createdAt: text('createdAt').notNull(),
+})
+
 export const taskAttachment = sqliteTable(
   'TaskAttachment',
   {
@@ -129,6 +145,7 @@ export const companyRelations = relations(company, ({ one, many }) => ({
     references: [status.id],
   }),
   projects: many(project),
+  todos: many(todo),
 }))
 
 export const projectRelations = relations(project, ({ one, many }) => ({
@@ -141,6 +158,7 @@ export const projectRelations = relations(project, ({ one, many }) => ({
     references: [status.id],
   }),
   taskDefinitions: many(taskDefinition),
+  todos: many(todo),
 }))
 
 export const taskDefinitionRelations = relations(
@@ -191,6 +209,17 @@ export const taskAttachmentRelations = relations(taskAttachment, ({ one }) => ({
   }),
 }))
 
+export const todoRelations = relations(todo, ({ one }) => ({
+  project: one(project, {
+    fields: [todo.projectId],
+    references: [project.id],
+  }),
+  company: one(company, {
+    fields: [todo.companyId],
+    references: [company.id],
+  }),
+}))
+
 // Type exports
 export type Status = InferSelectModel<typeof status>
 export type Company = InferSelectModel<typeof company>
@@ -199,3 +228,4 @@ export type TaskDefinition = InferSelectModel<typeof taskDefinition>
 export type Task = InferSelectModel<typeof task>
 export type TaskAttachment = InferSelectModel<typeof taskAttachment>
 export type TaskExternalSync = InferSelectModel<typeof taskExternalSync>
+export type Todo = InferSelectModel<typeof todo>

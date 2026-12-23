@@ -247,18 +247,17 @@
                   ? 'select-accent'
                   : ''}"
               >
-                <option value="" selected={!$selectedTaskDefinition}
-                  >Select a Task</option
-                >
+                <option value="" selected={!$selectedTaskDefinition}>
+                  Select a Task
+                </option>
                 {#each taskDefs as td (td.id)}
                   <option
                     selected={$selectedTaskDefinition &&
                       $selectedTaskDefinition.name === td.name}
                     value={td.id}
-                    >{td.issueKey
-                      ? `${td.issueKey} · ${td.name}`
-                      : td.name}</option
                   >
+                    {td.issueKey ? `${td.issueKey} · ${td.name}` : td.name}
+                  </option>
                 {/each}
               </select>
             </span>
@@ -271,9 +270,9 @@
             class="tooltip tooltip-bottom hover:btn-success"
             data-tip="Start Task"
           >
-            <button class="btn" onclick={handleStartTask}
-              ><Play size="16" /></button
-            >
+            <button class="btn" onclick={handleStartTask}>
+              <Play size="16" />
+            </button>
           </div>
         </li>
       {/if}
@@ -283,7 +282,8 @@
             <button
               class="btn hover:btn-accent"
               onclick={() => (modalType = 'editTask')}
-              ><SquarePen size="16" />
+            >
+              <SquarePen size="16" />
             </button>
           </div>
         </li>
@@ -292,9 +292,9 @@
             class="tooltip tooltip-bottom hover:btn-error"
             data-tip="Remove Task"
           >
-            <button class="btn" onclick={() => (modalType = 'deleteTask')}
-              ><Trash size="16" /></button
-            >
+            <button class="btn" onclick={() => (modalType = 'deleteTask')}>
+              <Trash size="16" />
+            </button>
           </div>
         </li>
       {/if}
@@ -323,7 +323,8 @@
               <button
                 class="btn btn-soft hover:btn-accent"
                 onclick={() => (modalType = 'editTaskDefinition')}
-                ><SquarePen size="16" />
+              >
+                <SquarePen size="16" />
               </button>
             </div>
           </li>
@@ -335,7 +336,8 @@
               <button
                 class="btn btn-soft hover:btn-error"
                 onclick={() => (modalType = 'deleteTaskDefinition')}
-                ><Trash size="16" />
+              >
+                <Trash size="16" />
               </button>
             </div>
           </li>
@@ -348,8 +350,9 @@
                 <button
                   class="btn btn-soft hover:btn-secondary"
                   onclick={() => (modalType = 'addTaskDefinition')}
-                  ><Plus size="16" /></button
                 >
+                  <Plus size="16" />
+                </button>
               </div>
             </li>
           {/if}
@@ -366,8 +369,9 @@
             <button
               class="btn btn-soft hover:btn-secondary"
               onclick={() => (modalType = 'addTaskDefinition')}
-              ><Plus size="16" /></button
             >
+              <Plus size="16" />
+            </button>
           </div>
         </li>
       {/if}

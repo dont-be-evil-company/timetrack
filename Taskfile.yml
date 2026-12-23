@@ -11,48 +11,48 @@ tasks:
   install:
     desc: Install dependencies
     cmds:
-      - bun install --frozen-lockfile
-      - bun run install:electron
+      - pnpm install --frozen-lockfile
+      - pnpm run install:electron
     silent: true
   update:dependencies:
     desc: Updates dependencies
     cmds:
-      - bun run update:dependencies
+      - pnpm run update:dependencies
     silent: true
   build:
     desc: Builds the app
     cmds:
-      - bun run build
+      - pnpm run build
     silent: true
   build:linux:
     desc: Builds the app for linux
     cmds:
-      - bun run build:linux
+      - pnpm run build:linux
     silent: true
   build:mac:
     desc: Builds the app for linux
     cmds:
-      - bun run build:mac
+      - pnpm run build:mac
     silent: true
   build:windows:
     desc: Builds the app for linux
     cmds:
-      - bun run build:windows
+      - pnpm run build:windows
     silent: true
   fmt:
     desc: Formats all files
     cmds:
-      - bun run format
+      - pnpm run format
     silent: true
   check:
     desc: Checks formatting and linting
     cmds:
-      - bun run check
+      - pnpm run check
     silent: true
   test:
     desc: Runs tests
     cmds:
-      - bun run test
+      - pnpm run test
     silent: true
   generate:icons:
     desc: Generates various sizes of icons for the app
@@ -62,10 +62,10 @@ tasks:
   generate:changelog:
     desc: Generates the changelog
     cmds:
-      - bun run changelog
+      - pnpm run changelog
     silent: true
   dev:
     desc: Starts the app in development mode
     cmds:
-      - bun run dev
+      - pnpm run dev
     silent: true

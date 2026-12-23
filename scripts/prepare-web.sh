@@ -27,10 +27,17 @@ then
     exit 1
 fi
 
-# Check if Bun is installed
-if ! command -v bun &> /dev/null
+# Check if Node.js is installed
+if ! command -v node &> /dev/null
 then
-    echo "Bun could not be found, please install it to proceed."
+    echo "Node.js could not be found, please install it to proceed."
+    exit 1
+fi
+
+# Check if pnpm is installed
+if ! command -v pnpm &> /dev/null
+then
+    echo "pnpm could not be found, please install it to proceed."
     exit 1
 fi
 
@@ -64,4 +71,4 @@ cp -p ./config.schema.json ./web/static/ || exit 1
 
 # build web
 cd web || exit 1
-bun install --frozen-lockfile || exit 1
+pnpm install --frozen-lockfile || exit 1
