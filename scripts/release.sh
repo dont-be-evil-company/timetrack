@@ -119,7 +119,7 @@ do_gh_release() {
     if [ -z "${REPLACE:-}" ]; then
       echo "Trying to upload files to existing release $GH_TAG"
       print_files
-      gh release upload "$GH_TAG" "${FILES[@]}"
+      gh release upload --clobber "$GH_TAG" "${FILES[@]}"
     else
       echo "Overwriting existing release $GH_TAG"
       print_files
