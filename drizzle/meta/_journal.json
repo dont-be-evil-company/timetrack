@@ -50,6 +50,13 @@
       "when": 1798038000000,
       "tag": "2026122314000_todo_company",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798041600000,
+      "tag": "2026122316000_todo_task_definition",
+      "breakpoints": true
     }
   ]
 }

@@ -107,6 +107,12 @@ export const todo = sqliteTable('Todo', {
   companyId: integer('companyId').references(() => company.id, {
     onDelete: 'set null',
   }),
+  taskDefinitionId: integer('taskDefinitionId').references(
+    () => taskDefinition.id,
+    {
+      onDelete: 'set null',
+    },
+  ),
   completed: integer('completed', { mode: 'boolean' }).notNull().default(false),
   createdAt: text('createdAt').notNull(),
 })
@@ -173,6 +179,7 @@ export const taskDefinitionRelations = relations(
       references: [status.id],
     }),
     tasks: many(task),
+    todos: many(todo),
   }),
 )
 
@@ -217,6 +224,10 @@ export const todoRelations = relations(todo, ({ one }) => ({
   company: one(company, {
     fields: [todo.companyId],
     references: [company.id],
+  }),
+  taskDefinition: one(taskDefinition, {
+    fields: [todo.taskDefinitionId],
+    references: [taskDefinition.id],
   }),
 }))
 

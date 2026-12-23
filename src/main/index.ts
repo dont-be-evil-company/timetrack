@@ -85,11 +85,12 @@ async function chooseDatabaseForSession(
 
 async function createWindow(): Promise<BrowserWindow> {
   const savedState = await loadWindowState()
+  const windowBounds = windowOptionsFromState(savedState)
   MAIN_WINDOW = new BrowserWindow({
-    ...windowOptionsFromState(savedState),
+    ...windowBounds,
     minWidth: 640,
     minHeight: 400,
-    show: true, // Show immediately for better UX
+    show: false,
     autoHideMenuBar: true,
     ...(process.platform === 'linux' ? { icon } : {}),
     webPreferences: {
@@ -101,13 +102,29 @@ async function createWindow(): Promise<BrowserWindow> {
     },
   })
 
+  MAIN_WINDOW.setBounds(windowBounds)
   if (savedState.isMaximized) {
     MAIN_WINDOW.maximize()
   }
 
   persistWindowState(MAIN_WINDOW)
 
+  MAIN_WINDOW.once('ready-to-show', () => {
+    if (!MAIN_WINDOW || MAIN_WINDOW.isDestroyed()) return
+    if (!savedState.isMaximized) {
+      MAIN_WINDOW.setBounds(windowBounds)
+    }
+    MAIN_WINDOW.show()
+  })
+
   await loadWindowContents(MAIN_WINDOW, 'index.html')
+
+  if (!MAIN_WINDOW.isDestroyed() && !MAIN_WINDOW.isVisible()) {
+    if (!savedState.isMaximized) {
+      MAIN_WINDOW.setBounds(windowBounds)
+    }
+    MAIN_WINDOW.show()
+  }
 
   MAIN_WINDOW.webContents.setWindowOpenHandler(details => {
     if (

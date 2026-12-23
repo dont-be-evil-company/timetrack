@@ -1,5 +1,5 @@
 <script lang="ts">
-	import HeadComponent from '$lib/HeadComponent.svelte';
+	import HeadComponent from '#lib/HeadComponent.svelte';
 </script>
 
 <HeadComponent

@@ -15,25 +15,27 @@
   let companyId = $state(
     $selectedProject?.companyId ?? $selectedCompany?.id ?? '',
   )
+  let taskDefinitionId = $state('')
   let titleInput: HTMLInputElement | undefined = $state()
   let error = $state('')
 
   async function handleSubmit(e: Event) {
     e.preventDefault()
-    if (title.trim() === '') return
+    if (title.trim() === '' || !companyId || !projectId) return
     const result = await window.electron.addTodo({
       title: title.trim(),
       description: description.trim() || null,
       startDate: startDate || null,
       startTime: startTime || null,
-      projectId: projectId || null,
-      companyId: companyId || null,
+      projectId,
+      companyId,
+      taskDefinitionId: taskDefinitionId || null,
     })
     if (result.success) {
       await onSuccess()
       return
     }
-    error = 'Could not add this todo. Check the date, time, and project.'
+    error = 'Could not add this todo. Choose a company, project, and task.'
   }
 </script>
 
@@ -48,13 +50,21 @@
         bind:startTime
         bind:projectId
         bind:companyId
+        bind:taskDefinitionId
         bind:titleInput
+        requiredLink={true}
       />
       {#if error}
         <p class="text-error text-sm mt-4">{error}</p>
       {/if}
       <div class="modal-action">
-        <button type="submit" class="btn btn-success">Add</button>
+        <button
+          type="submit"
+          class="btn btn-success"
+          disabled={!companyId || !projectId || title.trim() === ''}
+        >
+          Add
+        </button>
         <button type="button" class="btn" onclick={onClose}>Cancel</button>
       </div>
     </form>

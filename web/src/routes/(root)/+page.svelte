@@ -9,7 +9,7 @@
 	import 'prismjs/components/prism-powershell';
 	import 'prismjs/themes/prism-okaidia.css';
 	import { onMount } from 'svelte';
-	import HeadComponent from '$lib/HeadComponent.svelte';
+	import HeadComponent from '#lib/HeadComponent.svelte';
 	import mentions from './mentions.json';
 
 	interface Mention {

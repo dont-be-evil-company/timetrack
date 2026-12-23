@@ -134,6 +134,9 @@ const API = {
   deleteTodo: async (opts: DBDeleteTodoOpts): Promise<{ success: boolean }> => {
     return await ipcRenderer.invoke('deleteTodo', opts)
   },
+  startTodo: async (id: string): Promise<StartTodoResult> => {
+    return await ipcRenderer.invoke('startTodo', id)
+  },
   getTaskById: async (id: string): Promise<DBTask | null> => {
     return await ipcRenderer.invoke('getTaskById', id)
   },

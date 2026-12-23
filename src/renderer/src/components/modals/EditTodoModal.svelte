@@ -16,6 +16,7 @@
   )
   let projectId = $state(untrack(() => todo.projectId || ''))
   let companyId = $state(untrack(() => todo.companyId || ''))
+  let taskDefinitionId = $state(untrack(() => todo.taskDefinitionId || ''))
   let completed = $state(untrack(() => todo.completed))
   let titleInput: HTMLInputElement | undefined = $state()
   let error = $state('')
@@ -31,13 +32,14 @@
       startTime: startTime || null,
       projectId: projectId || null,
       companyId: companyId || null,
+      taskDefinitionId: taskDefinitionId || null,
       completed,
     })
     if (result.success) {
       await onSuccess()
       return
     }
-    error = 'Could not save this todo. Check the date, time, and project.'
+    error = 'Could not save this todo. Check the date, time, project, and task.'
   }
 </script>
 
@@ -52,6 +54,7 @@
         bind:startTime
         bind:projectId
         bind:companyId
+        bind:taskDefinitionId
         bind:titleInput
       />
       <label class="label mt-4 cursor-pointer justify-start gap-3">

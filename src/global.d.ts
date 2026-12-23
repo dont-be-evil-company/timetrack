@@ -8,6 +8,7 @@ type ActiveTask = {
   name: string
   projectName: string
   companyName: string
+  taskDefinitionId: string
 }
 
 type PDFTotalObject = {
@@ -211,6 +212,7 @@ type DBTodo = {
   projectName: string | null
   companyId: string | null
   companyName: string | null
+  taskDefinitionId: string | null
   completed: boolean
   createdAt: string
 }
@@ -222,6 +224,7 @@ type DBAddTodoOpts = {
   startTime?: string | null
   projectId?: string | null
   companyId?: string | null
+  taskDefinitionId?: string | null
 }
 
 type DBEditTodoOpts = {
@@ -232,8 +235,21 @@ type DBEditTodoOpts = {
   startTime?: string | null
   projectId?: string | null
   companyId?: string | null
+  taskDefinitionId?: string | null
   completed: boolean
 }
+
+type StartTodoResult =
+  | {
+      success: true
+      alreadyRunning: boolean
+      todo: DBTodo
+      task: DBTask
+      taskDefinition: DBTaskDefinition
+      company: DBCompany
+      project: DBProject
+    }
+  | { success: false }
 
 type DBDeleteTodoOpts = {
   id: string
@@ -441,6 +457,7 @@ interface Window {
       opts: DBEditTodoOpts,
     ) => Promise<{ success: true; todo: DBTodo } | { success: false }>
     deleteTodo: (opts: DBDeleteTodoOpts) => Promise<{ success: boolean }>
+    startTodo: (id: string) => Promise<StartTodoResult>
     getTasks: (projectId: string) => Promise<DBTask[]>
     getTasksByNameAndProject: (opts: {
       taskDefinitionId: string

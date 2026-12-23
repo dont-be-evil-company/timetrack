@@ -9,7 +9,9 @@
     startTime = $bindable(''),
     projectId = $bindable(''),
     companyId = $bindable(''),
+    taskDefinitionId = $bindable(''),
     titleInput = $bindable(),
+    requiredLink = false,
   }: {
     title: string
     description: string
@@ -17,13 +19,17 @@
     startTime: string
     projectId: string
     companyId: string
+    taskDefinitionId: string
     titleInput?: HTMLInputElement
+    requiredLink?: boolean
   } = $props()
 
   let companyOptions: DBCompany[] = $state([])
   let projectOptions: DBProject[] = $state([])
+  let taskOptions: DBTaskDefinition[] = $state([])
   let companyMenuOpen = $state(false)
   let projectMenuOpen = $state(false)
+  let taskMenuOpen = $state(false)
 
   const projectsForCompany = $derived(
     projectOptions
@@ -32,19 +38,32 @@
   )
 
   const selectedCompanyLabel = $derived.by(() => {
-    if (!companyId) return 'No company'
+    if (!companyId) return requiredLink ? 'Select a company' : 'No company'
     return (
       companyOptions.find(company => company.id === companyId)?.name ||
-      'No company'
+      (requiredLink ? 'Select a company' : 'No company')
     )
   })
 
   const selectedProjectLabel = $derived.by(() => {
-    if (!projectId) return 'No project'
+    if (!projectId) return requiredLink ? 'Select a project' : 'No project'
     const project = projectsForCompany.find(option => option.id === projectId)
-    if (!project) return 'No project'
+    if (!project) return requiredLink ? 'Select a project' : 'No project'
     return project.name
   })
+
+  const selectedTaskLabel = $derived.by(() => {
+    if (!taskDefinitionId) return 'New task'
+    const task = taskOptions.find(option => option.id === taskDefinitionId)
+    if (!task) return 'New task'
+    return task.issueKey ? `${task.issueKey} · ${task.name}` : task.name
+  })
+
+  function closeMenus() {
+    companyMenuOpen = false
+    projectMenuOpen = false
+    taskMenuOpen = false
+  }
 
   function syncCompanyFromProject() {
     if (!projectId) return
@@ -54,25 +73,62 @@
       return
     }
     projectId = ''
+    taskDefinitionId = ''
   }
 
   function chooseCompany(id: string) {
     companyId = id
-    companyMenuOpen = false
-    projectMenuOpen = false
+    closeMenus()
     if (!id) {
       projectId = ''
+      taskDefinitionId = ''
       return
     }
     const current = projectOptions.find(option => option.id === projectId)
     if (!current || current.companyId !== id) {
       projectId = ''
+      taskDefinitionId = ''
     }
   }
 
   function chooseProject(id: string) {
     projectId = id
-    projectMenuOpen = false
+    taskDefinitionId = ''
+    closeMenus()
+  }
+
+  function chooseNewTask() {
+    taskDefinitionId = ''
+    closeMenus()
+    titleInput?.focus()
+  }
+
+  function chooseTask(task: DBTaskDefinition) {
+    taskDefinitionId = task.id
+    title = task.name
+    closeMenus()
+  }
+
+  async function loadTaskOptions() {
+    if (!window.electron || !projectId) {
+      taskOptions = []
+      return
+    }
+    try {
+      taskOptions = (await window.electron.getTaskDefinitions(projectId))
+        .filter(task => task.status === 'active')
+        .sort((a, b) => a.name.localeCompare(b.name))
+      if (
+        taskDefinitionId &&
+        taskOptions.length > 0 &&
+        !taskOptions.some(task => task.id === taskDefinitionId)
+      ) {
+        taskDefinitionId = ''
+      }
+    } catch (error) {
+      console.error('Error loading tasks for todos:', error)
+      taskOptions = []
+    }
   }
 
   async function loadLinkOptions() {
@@ -89,13 +145,16 @@
       ) {
         companyId = ''
         projectId = ''
+        taskDefinitionId = ''
       }
       if (
         projectId &&
         !projectOptions.some(project => project.id === projectId)
       ) {
         projectId = ''
+        taskDefinitionId = ''
       }
+      await loadTaskOptions()
     } catch (error) {
       console.error('Error loading companies and projects for todos:', error)
     }
@@ -120,8 +179,169 @@
       startTime = ''
     }
   })
+
+  $effect(() => {
+    projectId
+    loadTaskOptions()
+  })
+
+  $effect(() => {
+    if (!taskDefinitionId) return
+    const selected = taskOptions.find(task => task.id === taskDefinitionId)
+    if (selected && title.trim() !== selected.name) {
+      taskDefinitionId = ''
+    }
+  })
 </script>
 
+<div class="form-control mt-4">
+  <label class="label" for="todoCompany">
+    <span class="label-text">Company</span>
+  </label>
+  <button
+    id="todoCompany"
+    type="button"
+    class="select select-bordered w-full text-left"
+    aria-haspopup="listbox"
+    aria-expanded={companyMenuOpen}
+    onclick={() => {
+      companyMenuOpen = !companyMenuOpen
+      projectMenuOpen = false
+      taskMenuOpen = false
+    }}
+  >
+    {selectedCompanyLabel}
+  </button>
+  {#if companyMenuOpen}
+    <ul
+      class="menu bg-base-200 rounded-box mt-2 max-h-48 w-full overflow-y-auto border border-base-300"
+      role="listbox"
+    >
+      {#if !requiredLink}
+        <li>
+          <button
+            type="button"
+            class={companyId === '' ? 'menu-active' : ''}
+            onclick={() => chooseCompany('')}
+          >
+            No company
+          </button>
+        </li>
+      {/if}
+      {#each companyOptions as company (company.id)}
+        <li>
+          <button
+            type="button"
+            class={companyId === company.id ? 'menu-active' : ''}
+            onclick={() => chooseCompany(company.id)}
+          >
+            {company.name}
+          </button>
+        </li>
+      {/each}
+    </ul>
+  {/if}
+</div>
+{#if companyId}
+  <div class="form-control mt-4">
+    <label class="label" for="todoProject">
+      <span class="label-text">Project</span>
+    </label>
+    <button
+      id="todoProject"
+      type="button"
+      class="select select-bordered w-full text-left"
+      aria-haspopup="listbox"
+      aria-expanded={projectMenuOpen}
+      onclick={() => {
+        projectMenuOpen = !projectMenuOpen
+        companyMenuOpen = false
+        taskMenuOpen = false
+      }}
+    >
+      {selectedProjectLabel}
+    </button>
+    {#if projectMenuOpen}
+      <ul
+        class="menu bg-base-200 rounded-box mt-2 max-h-48 w-full overflow-y-auto border border-base-300"
+        role="listbox"
+      >
+        {#if !requiredLink}
+          <li>
+            <button
+              type="button"
+              class={projectId === '' ? 'menu-active' : ''}
+              onclick={() => chooseProject('')}
+            >
+              No project
+            </button>
+          </li>
+        {/if}
+        {#each projectsForCompany as project (project.id)}
+          <li>
+            <button
+              type="button"
+              class={projectId === project.id ? 'menu-active' : ''}
+              onclick={() => chooseProject(project.id)}
+            >
+              {project.name}{$selectedProject?.id === project.id
+                ? ' (selected)'
+                : ''}
+            </button>
+          </li>
+        {/each}
+      </ul>
+    {/if}
+  </div>
+{/if}
+{#if projectId}
+  <div class="form-control mt-4">
+    <label class="label" for="todoTask">
+      <span class="label-text">Task</span>
+    </label>
+    <button
+      id="todoTask"
+      type="button"
+      class="select select-bordered w-full text-left"
+      aria-haspopup="listbox"
+      aria-expanded={taskMenuOpen}
+      onclick={() => {
+        taskMenuOpen = !taskMenuOpen
+        companyMenuOpen = false
+        projectMenuOpen = false
+      }}
+    >
+      {selectedTaskLabel}
+    </button>
+    {#if taskMenuOpen}
+      <ul
+        class="menu bg-base-200 rounded-box mt-2 max-h-48 w-full overflow-y-auto border border-base-300"
+        role="listbox"
+      >
+        <li>
+          <button
+            type="button"
+            class={taskDefinitionId === '' ? 'menu-active' : ''}
+            onclick={chooseNewTask}
+          >
+            New task
+          </button>
+        </li>
+        {#each taskOptions as task (task.id)}
+          <li>
+            <button
+              type="button"
+              class={taskDefinitionId === task.id ? 'menu-active' : ''}
+              onclick={() => chooseTask(task)}
+            >
+              {task.issueKey ? `${task.issueKey} · ${task.name}` : task.name}
+            </button>
+          </li>
+        {/each}
+      </ul>
+    {/if}
+  </div>
+{/if}
 <div class="form-control mt-4">
   <label class="label" for="todoTitle">
     <span class="label-text">Title</span>
@@ -170,97 +390,3 @@
     />
   </div>
 </div>
-<div class="form-control mt-4">
-  <label class="label" for="todoCompany">
-    <span class="label-text">Company</span>
-  </label>
-  <button
-    id="todoCompany"
-    type="button"
-    class="select select-bordered w-full text-left"
-    aria-haspopup="listbox"
-    aria-expanded={companyMenuOpen}
-    onclick={() => {
-      companyMenuOpen = !companyMenuOpen
-      projectMenuOpen = false
-    }}
-  >
-    {selectedCompanyLabel}
-  </button>
-  {#if companyMenuOpen}
-    <ul
-      class="menu bg-base-200 rounded-box mt-2 max-h-48 w-full overflow-y-auto border border-base-300"
-      role="listbox"
-    >
-      <li>
-        <button
-          type="button"
-          class={companyId === '' ? 'menu-active' : ''}
-          onclick={() => chooseCompany('')}
-        >
-          No company
-        </button>
-      </li>
-      {#each companyOptions as company (company.id)}
-        <li>
-          <button
-            type="button"
-            class={companyId === company.id ? 'menu-active' : ''}
-            onclick={() => chooseCompany(company.id)}
-          >
-            {company.name}
-          </button>
-        </li>
-      {/each}
-    </ul>
-  {/if}
-</div>
-{#if companyId}
-  <div class="form-control mt-4">
-    <label class="label" for="todoProject">
-      <span class="label-text">Project</span>
-    </label>
-    <button
-      id="todoProject"
-      type="button"
-      class="select select-bordered w-full text-left"
-      aria-haspopup="listbox"
-      aria-expanded={projectMenuOpen}
-      onclick={() => {
-        projectMenuOpen = !projectMenuOpen
-        companyMenuOpen = false
-      }}
-    >
-      {selectedProjectLabel}
-    </button>
-    {#if projectMenuOpen}
-      <ul
-        class="menu bg-base-200 rounded-box mt-2 max-h-48 w-full overflow-y-auto border border-base-300"
-        role="listbox"
-      >
-        <li>
-          <button
-            type="button"
-            class={projectId === '' ? 'menu-active' : ''}
-            onclick={() => chooseProject('')}
-          >
-            No project
-          </button>
-        </li>
-        {#each projectsForCompany as project (project.id)}
-          <li>
-            <button
-              type="button"
-              class={projectId === project.id ? 'menu-active' : ''}
-              onclick={() => chooseProject(project.id)}
-            >
-              {project.name}{$selectedProject?.id === project.id
-                ? ' (selected)'
-                : ''}
-            </button>
-          </li>
-        {/each}
-      </ul>
-    {/if}
-  </div>
-{/if}

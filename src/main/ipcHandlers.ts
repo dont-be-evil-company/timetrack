@@ -48,11 +48,13 @@ import {
   getTaskAttachmentData,
   getTaskById,
   getTaskByTaskDefinitionAndDate,
+  getTaskDefinitionById,
   getTaskDefinitionByName,
   getTaskDefinitions,
   getTasks,
   getTasksByNameAndProject,
   getTasksToday,
+  getTodoById,
   getTodos,
   listTaskAttachments,
   mergeCompanies,
@@ -61,6 +63,9 @@ import {
   renameTaskAttachment,
   saveActiveTask,
   saveActiveTasks,
+  setTodoTaskDefinitionId,
+  getCompanyById,
+  getProjectById,
 } from '../database'
 import { getTempoConnectionNames } from '../lib/SyncConfig'
 import { syncCompanyToTempo } from '../lib/tempo/sync'
@@ -97,6 +102,7 @@ export const initIpcHandlers = async (
       activeTasks.map(async t => {
         // Fetch task details from database to include name and projectName
         const taskResult = await DB.select({
+          taskDefinitionId: task.taskDefinitionId,
           taskDefinitionName: taskDefinition.name,
           projectName: project.name,
           companyName: company.name,
@@ -121,6 +127,7 @@ export const initIpcHandlers = async (
           name: taskData?.taskDefinitionName || '',
           projectName: taskData?.projectName || '',
           companyName: taskData?.companyName || '',
+          taskDefinitionId: taskData?.taskDefinitionId.toString() || '',
         }
       }),
     )
@@ -148,6 +155,7 @@ export const initIpcHandlers = async (
     if (!activeTask) {
       // Fetch task details for response
       const dbTaskResult = await DB.select({
+        taskDefinitionId: task.taskDefinitionId,
         taskDefinitionName: taskDefinition.name,
         projectName: project.name,
         companyName: company.name,
@@ -186,6 +194,7 @@ export const initIpcHandlers = async (
         name: dbTask.taskDefinitionName,
         companyName: dbTask.companyName,
         projectName: dbTask.projectName,
+        taskDefinitionId: dbTask.taskDefinitionId.toString(),
         taskId: id,
         description: dbTask.description || '',
         date: taskDate,
@@ -203,11 +212,13 @@ export const initIpcHandlers = async (
         name: dbTask.taskDefinitionName,
         projectName: dbTask.projectName,
         companyName: dbTask.companyName,
+        taskDefinitionId: dbTask.taskDefinitionId.toString(),
       }
     }
     if (activeTask.isActive) {
       console.warn('task already active', id)
       const dbTaskResult = await DB.select({
+        taskDefinitionId: task.taskDefinitionId,
         taskDefinitionName: taskDefinition.name,
         projectName: project.name,
         companyName: company.name,
@@ -240,10 +251,12 @@ export const initIpcHandlers = async (
         name: dbTask.taskDefinitionName,
         projectName: dbTask.projectName,
         companyName: dbTask.companyName,
+        taskDefinitionId: dbTask.taskDefinitionId.toString(),
       }
     } else {
       activeTask.start()
       const dbTaskResult = await DB.select({
+        taskDefinitionId: task.taskDefinitionId,
         taskDefinitionName: taskDefinition.name,
         projectName: project.name,
         companyName: company.name,
@@ -276,6 +289,7 @@ export const initIpcHandlers = async (
         name: dbTask.taskDefinitionName,
         projectName: dbTask.projectName,
         companyName: dbTask.companyName,
+        taskDefinitionId: dbTask.taskDefinitionId.toString(),
       }
     }
   }
@@ -302,6 +316,7 @@ export const initIpcHandlers = async (
       activeTasks.splice(idx, 1)
       // Fetch task details for response
       const dbTaskResult = await DB.select({
+        taskDefinitionId: task.taskDefinitionId,
         taskDefinitionName: taskDefinition.name,
         projectName: project.name,
         companyName: company.name,
@@ -334,9 +349,109 @@ export const initIpcHandlers = async (
         name: dbTask.taskDefinitionName,
         projectName: dbTask.projectName,
         companyName: dbTask.companyName,
+        taskDefinitionId: dbTask.taskDefinitionId.toString(),
       }
     } else {
       return { success: false }
+    }
+  }
+
+  const findRunningTaskIdForDefinition = async (
+    taskDefinitionId: string,
+  ): Promise<string | null> => {
+    for (const activeTask of activeTasks) {
+      const running = await getTaskById(DB, activeTask.taskId)
+      if (running?.taskDefinitionId === taskDefinitionId) {
+        return activeTask.taskId
+      }
+    }
+    return null
+  }
+
+  const startTodo = async (id: string): Promise<StartTodoResult> => {
+    const existing = await getTodoById(DB, id)
+    if (!existing || existing.completed) {
+      return { success: false }
+    }
+    if (!existing.projectId || !existing.companyId) {
+      return { success: false }
+    }
+
+    let taskDefinitionId = existing.taskDefinitionId
+    if (taskDefinitionId) {
+      const linked = await getTaskDefinitionById(DB, taskDefinitionId)
+      if (!linked || linked.projectId !== existing.projectId) {
+        taskDefinitionId = null
+      }
+    }
+    if (!taskDefinitionId) {
+      const created = await addTaskDefinition(DB, {
+        name: existing.title,
+        projectId: existing.projectId,
+      })
+      if (!created.success) {
+        return { success: false }
+      }
+      taskDefinitionId = created.taskDefinition.id
+    }
+
+    const updatedTodo = await setTodoTaskDefinitionId(
+      DB,
+      existing.id,
+      taskDefinitionId,
+    )
+    if (!updatedTodo) {
+      return { success: false }
+    }
+
+    const company = await getCompanyById(DB, existing.companyId)
+    const project = await getProjectById(DB, existing.projectId)
+    const definition = await getTaskDefinitionById(DB, taskDefinitionId)
+    if (!company || !project || !definition) {
+      return { success: false }
+    }
+
+    const runningTaskId = await findRunningTaskIdForDefinition(taskDefinitionId)
+    if (runningTaskId) {
+      const runningTask = await getTaskById(DB, runningTaskId)
+      if (!runningTask) {
+        return { success: false }
+      }
+      return {
+        success: true,
+        alreadyRunning: true,
+        todo: updatedTodo,
+        task: runningTask,
+        taskDefinition: definition,
+        company,
+        project,
+      }
+    }
+
+    const addResult = await addTask(DB, {
+      taskDefinitionId,
+      description: '',
+      seconds: 0,
+    })
+    if (!addResult.success) {
+      return { success: false }
+    }
+    const newTask = await getTaskById(DB, addResult.id)
+    if (!newTask) {
+      return { success: false }
+    }
+    const startResult = await startActiveTask(addResult.id)
+    if (!startResult.success) {
+      return { success: false }
+    }
+    return {
+      success: true,
+      alreadyRunning: false,
+      todo: updatedTodo,
+      task: newTask,
+      taskDefinition: definition,
+      company,
+      project,
     }
   }
 
@@ -619,6 +734,7 @@ export const initIpcHandlers = async (
   ipcMain.handle('deleteTodo', async (_, opts: DBDeleteTodoOpts) =>
     deleteTodo(DB, opts),
   )
+  ipcMain.handle('startTodo', async (_, id: string) => startTodo(id))
   ipcMain.handle('getTasks', async (_, projectId: string) =>
     getTasks(DB, projectId),
   )

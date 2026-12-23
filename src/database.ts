@@ -141,6 +141,7 @@ type TodoQueryRow = {
   projectName: string | null
   companyId: number | null
   companyName: string | null
+  taskDefinitionId: number | null
   completed: boolean
   createdAt: string
 }
@@ -155,6 +156,8 @@ const mapTodoRow = (row: TodoQueryRow): DBTodo => ({
   projectName: row.projectName,
   companyId: row.companyId != null ? row.companyId.toString() : null,
   companyName: row.companyName,
+  taskDefinitionId:
+    row.taskDefinitionId != null ? row.taskDefinitionId.toString() : null,
   completed: Boolean(row.completed),
   createdAt: row.createdAt,
 })
@@ -1271,6 +1274,32 @@ const deleteProject = async (db: ReturnType<typeof drizzle>, id: string) => {
   return { success: true }
 }
 
+const getTaskDefinitionById = async (
+  db: ReturnType<typeof drizzle>,
+  id: string,
+): Promise<DBTaskDefinition | null> => {
+  const result = await db
+    .select({
+      id: taskDefinition.id,
+      name: taskDefinition.name,
+      projectId: taskDefinition.projectId,
+      projectName: project.name,
+      companyId: project.companyId,
+      status: status.name,
+      statusId: taskDefinition.statusId,
+      issueKey: taskDefinition.issueKey,
+    })
+    .from(taskDefinition)
+    .innerJoin(project, eq(taskDefinition.projectId, project.id))
+    .innerJoin(status, eq(taskDefinition.statusId, status.id))
+    .where(eq(taskDefinition.id, parseInt(id)))
+    .limit(1)
+  if (result.length === 0) {
+    return null
+  }
+  return mapTaskDefinitionRow(result[0])
+}
+
 const getTaskDefinitionByName = async (
   db: ReturnType<typeof drizzle>,
   name: string,
@@ -2128,8 +2157,28 @@ const todoSelect = {
   projectName: project.name,
   companyId: todo.companyId,
   companyName: company.name,
+  taskDefinitionId: todo.taskDefinitionId,
   completed: todo.completed,
   createdAt: todo.createdAt,
+}
+
+const resolveTodoTaskDefinitionId = async (
+  db: ReturnType<typeof drizzle>,
+  taskDefinitionId: string | null | undefined,
+  projectId: number | null,
+): Promise<number | null | undefined> => {
+  const normalized = emptyToNull(taskDefinitionId)
+  if (!normalized) {
+    return null
+  }
+  if (projectId == null) {
+    return undefined
+  }
+  const existing = await getTaskDefinitionById(db, normalized)
+  if (!existing || existing.projectId !== projectId.toString()) {
+    return undefined
+  }
+  return parseInt(normalized)
 }
 
 const getTodoById = async (
@@ -2239,7 +2288,15 @@ const addTodo = async (
     return { success: false }
   }
   const link = await resolveTodoLink(db, opts.projectId, opts.companyId)
-  if (!link) {
+  if (!link || link.projectId == null || link.companyId == null) {
+    return { success: false }
+  }
+  const taskDefinitionId = await resolveTodoTaskDefinitionId(
+    db,
+    opts.taskDefinitionId,
+    link.projectId,
+  )
+  if (taskDefinitionId === undefined) {
     return { success: false }
   }
 
@@ -2252,6 +2309,7 @@ const addTodo = async (
       startTime: schedule.startTime,
       projectId: link.projectId,
       companyId: link.companyId,
+      taskDefinitionId,
       completed: false,
       createdAt: localNowDateTime(),
     })
@@ -2284,6 +2342,14 @@ const editTodo = async (
   if (!link) {
     return { success: false }
   }
+  const taskDefinitionId = await resolveTodoTaskDefinitionId(
+    db,
+    opts.taskDefinitionId,
+    link.projectId,
+  )
+  if (taskDefinitionId === undefined) {
+    return { success: false }
+  }
 
   await db
     .update(todo)
@@ -2294,6 +2360,7 @@ const editTodo = async (
       startTime: schedule.startTime,
       projectId: link.projectId,
       companyId: link.companyId,
+      taskDefinitionId,
       completed: opts.completed,
     })
     .where(eq(todo.id, parseInt(opts.id)))
@@ -2311,6 +2378,18 @@ const deleteTodo = async (
 ): Promise<{ success: boolean }> => {
   await db.delete(todo).where(eq(todo.id, parseInt(opts.id)))
   return { success: true }
+}
+
+const setTodoTaskDefinitionId = async (
+  db: ReturnType<typeof drizzle>,
+  id: string,
+  taskDefinitionId: string,
+): Promise<DBTodo | null> => {
+  await db
+    .update(todo)
+    .set({ taskDefinitionId: parseInt(taskDefinitionId) })
+    .where(eq(todo.id, parseInt(id)))
+  return getTodoById(db, id)
 }
 
 export {
@@ -2336,12 +2415,14 @@ export {
   getCompanyById,
   getCompanyByName,
   getDataForPDFExport,
+  getProjectById,
   getProjectByName,
   getProjects,
   getSearchResult,
   getTaskAttachmentData,
   getTaskById,
   getTaskByTaskDefinitionAndDate,
+  getTaskDefinitionById,
   getTaskDefinitionByName,
   getTaskDefinitions,
   getTaskExternalSync,
@@ -2350,6 +2431,7 @@ export {
   getTasksByNameAndProject,
   getTasksByProject,
   getTasksToday,
+  getTodoById,
   getTodos,
   initDB,
   listTaskAttachments,
@@ -2359,5 +2441,6 @@ export {
   renameTaskAttachment,
   saveActiveTask,
   saveActiveTasks,
+  setTodoTaskDefinitionId,
   upsertTaskExternalSync,
 }
