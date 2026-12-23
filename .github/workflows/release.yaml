@@ -30,14 +30,40 @@ jobs:
         run: make linux
         env:
           VERSION: ${{ env.VERSION }}
-      - name: Linux Release
-        run: make linux-release
+      - name: Upload Linux artifacts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: linux-release
+          path: |
+            dist/timetrack_amd64.deb
+            dist/timetrack_x86_64.AppImage
+          if-no-files-found: error
+  publish-release:
+    name: Publish release
+    needs: [build-linux, build-windows, build-macos]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Download release artifacts
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: '*-release'
+          path: release-downloads
+          merge-multiple: true
+      - name: Publish GitHub release
+        run: |
+          mkdir -p dist
+          find release-downloads -type f \( -name '*.deb' -o -name '*.AppImage' -o -name '*.exe' -o -name '*.dmg' \) -exec cp -t dist {} +
+          export VERSION="${GITHUB_REF_NAME#v}"
+          PLATFORM=all ./scripts/release.sh
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          VERSION: ${{ env.VERSION }}
   deploy-aur:
     name: Deploy to AUR
-    needs: build-linux
+    needs: publish-release
     runs-on: ubuntu-latest
     container:
       # INFO:  Use Arch image to access updpkgsums
@@ -59,7 +85,7 @@ jobs:
           commit_username: ${{ secrets.AUR_USERNAME }}
           commit_email: ${{ secrets.AUR_EMAIL }}
           ssh_private_key: ${{ secrets.AUR_SSH_PRIVATE_KEY }}
-          commit_message: 'Update to v${{ env.CLEAN_VERSION }}'
+          commit_message: 'Update to ${{ github.ref_name }}'
           updpkgsums: true
   build-windows:
     name: Build Windows
@@ -88,12 +114,12 @@ jobs:
         run: make windows
         env:
           VERSION: ${{ env.VERSION }}
-      - name: Windows Release
-        shell: bash
-        run: make windows-release
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          VERSION: ${{ env.VERSION }}
+      - name: Upload Windows artifacts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-release
+          path: dist/timetrack-setup_x64.exe
+          if-no-files-found: error
   build-macos:
     name: Build MacOS
     runs-on: macos-latest
@@ -119,8 +145,11 @@ jobs:
         run: make macos
         env:
           VERSION: ${{ env.VERSION }}
-      - name: MacOS Release
-        run: make macos-release
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          VERSION: ${{ env.VERSION }}
+      - name: Upload MacOS artifacts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: macos-release
+          path: |
+            dist/timetrack_x64.dmg
+            dist/timetrack_arm64.dmg
+          if-no-files-found: error
